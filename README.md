@@ -34,6 +34,17 @@ pytest
 The four boundaries in `interfaces.py` (DataSource, WeatherProvider, ForecastSink, ModelStore)
 are what change for the cloud: Insight Data API, a weather provider and a model registry.
 
+## First results (simulated data, backtest over 2025)
+
+Plant total, WAPE by horizon: 3.4 % at 1-6 h, 3.8 % at 13-24 h, 5.7 % on day 2, 10.0 % on days 4-5,
+12.1 % on days 6-7. Bias stays within ±0.7 %. The naive "same hour last week" forecast scores about 27 %.
+
+These numbers show the pipeline works; they say little about real accuracy, because the model learns
+the simulator's own assumptions. Real plant history is the next step.
+
+The self-learning loop catches the scripted new-district connection in March 2025 through drift alerts
+and level tracking; without level tracking the north area ran about 4-8 % low for the rest of the year.
+
 ## Known simplifications
 
 * Normalisation runs on the full history once; spike detection uses a centred window, so it
