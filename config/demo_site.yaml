@@ -1,0 +1,80 @@
+# Demo site for the POC: one plant, three distribution areas, one per meter type.
+site:
+  name: Demo Fjernvarme
+  timezone: Europe/Copenhagen
+  latitude: 56.2
+  country: DK
+  school_winter_break_week: 7   # varies by municipality: week 7 or 8
+
+forecast:
+  horizon_hours: 168            # 7 days
+  resolution_minutes: 60
+  issue_hour_utc: 5             # backtest issues one forecast per day at this hour
+  band_quantiles: [0.1, 0.9]
+
+network_loss:                   # used to add loss for areas metered at the consumer
+  base_mw: 2.4                  # total loss at reference temperature difference
+  ref_delta_k: 62.0             # (supply temperature - ground temperature) at reference
+
+areas:
+  - id: north
+    name: North (residential)
+    profile: residential
+    meter: export               # B. plant export meter: heat into the network, loss included
+    unit: MW
+    design_load_mw: 14.0        # space heating at -12 C
+    dhw_mw: 1.3
+    balance_temp_c: 16.0
+    inertia_hours: 30
+    wind_coef: 0.025
+    solar_coef: 0.0035          # MW per W/m2
+    loss_share: 0.45
+  - id: centre
+    name: Centre (mixed)
+    profile: mixed
+    meter: production           # A. production measurements, distorted by storage
+    unit: MWh_counter
+    counter_rollover_mwh: 100000
+    design_load_mw: 10.0
+    dhw_mw: 0.9
+    balance_temp_c: 15.5
+    inertia_hours: 40
+    wind_coef: 0.02
+    solar_coef: 0.003
+    loss_share: 0.35
+  - id: harbour
+    name: Harbour (industrial)
+    profile: industrial
+    meter: consumer             # C. aggregated consumer meters, loss not included, delayed
+    unit: kWh
+    data_delay_hours: 24
+    design_load_mw: 6.0
+    dhw_mw: 0.8
+    balance_temp_c: 15.0
+    inertia_hours: 20
+    wind_coef: 0.015
+    solar_coef: 0.002
+    loss_share: 0.20
+
+simulation:
+  start: "2023-01-01"
+  end: "2026-01-01"
+  seed: 42
+  events:
+    - type: new_connection      # a new district joins the north area
+      area: north
+      start: "2025-03-01"
+      load_factor: 1.12
+    - type: meter_outage
+      area: centre
+      start: "2024-11-12"
+      hours: 40
+    - type: industry_shutdown
+      area: harbour
+      start: "2025-07-07"
+      days: 21
+      factor: 0.35
+    - type: cold_snap           # colder than anything in the first two winters
+      start: "2025-01-20"
+      days: 6
+      delta_c: -11.0
