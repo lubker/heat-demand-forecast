@@ -24,8 +24,10 @@ class LocalDataSource:
             self._storage = pd.read_parquet(p)["storage_mwh"]
         return self._storage.loc[start:end] if start is not None or end is not None else self._storage
 
-    def truth(self) -> pd.DataFrame:
-        return pd.read_parquet(self.folder / "truth.parquet")
+    def truth(self) -> pd.DataFrame | None:
+        """Ground truth exists only for simulated sites."""
+        p = self.folder / "truth.parquet"
+        return pd.read_parquet(p) if p.exists() else None
 
     def weather(self) -> pd.DataFrame:
         return pd.read_parquet(self.folder / "weather.parquet")

@@ -84,11 +84,16 @@ def run_backtest(fc: SiteForecaster, start: str, end: str, retrain_days: int = 1
 def _attach_actuals(df: pd.DataFrame, fc: SiteForecaster, actuals: dict[str, pd.Series] | None) -> pd.DataFrame:
     df = df.copy()
     df["actual"] = np.nan
-    for area in df["area"].unique():
+    for area in sorted(df["area"].unique(), key=lambda a: a == "plant"):  # plant last
         m = df["area"] == area
         if actuals is not None and area in actuals:
             s = actuals[area]
         elif area == "plant":
+            # No independent plant measurement: the plant actual is the sum of the area actuals.
+            key = ["issue_time", "target_time"]
+            areas = df[df["area"] != "plant"].groupby(key)["actual"].sum(min_count=len(fc.cfg.areas))
+            idx = pd.MultiIndex.from_frame(df.loc[m, key])
+            df.loc[m, "actual"] = areas.reindex(idx).to_numpy()
             continue
         else:
             s = fc.series(area)

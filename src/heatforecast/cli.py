@@ -32,7 +32,7 @@ def cmd_backtest(args) -> None:
     truth = src.truth()
     t0 = time.time()
     res, log = run_backtest(fc, args.start, args.end, retrain_days=args.retrain_days,
-                            actuals={"plant": truth["plant"]})
+                            actuals={"plant": truth["plant"]} if truth is not None else None)
     out = Path(args.data)
     res.to_parquet(out / "backtest_forecasts.parquet")
     log.to_parquet(out / "backtest_learning_log.parquet")

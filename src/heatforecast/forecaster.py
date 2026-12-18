@@ -72,6 +72,7 @@ class SiteForecaster:
 
     def train_area(self, area_id: str, until: pd.Timestamp, window_days: int | None = None) -> AreaModel:
         area = self.cfg.area(area_id)
+        window_days = window_days or self.cfg.training_window_days
         y = self.series(area_id, until - pd.Timedelta(hours=area.data_delay_hours))
         if window_days:
             y = y.loc[until - pd.Timedelta(days=window_days):]

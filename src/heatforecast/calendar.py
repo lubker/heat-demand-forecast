@@ -21,7 +21,9 @@ CAP_DAYS = 14
 
 @lru_cache(maxsize=32)
 def _holiday_dates(country: str, years: tuple[int, ...]) -> frozenset[dt.date]:
-    days = set(holidays.country_holidays(country, years=list(years)).keys())
+    """`country` is an ISO code, optionally with a region: "DK", "DE-BW"."""
+    code, _, subdiv = country.partition("-")
+    days = set(holidays.country_holidays(code, subdiv=subdiv or None, years=list(years)).keys())
     if country == "DK":
         # De facto days off in Denmark that are not statutory holidays.
         for y in years:
@@ -60,7 +62,8 @@ def daily_calendar(start: dt.date, end: dt.date, country: str = "DK", winter_wee
     days = pd.date_range(start - pad, end + pad, freq="D")
     years = tuple(sorted({d.year for d in days}))
     hol = _holiday_dates(country, years)
-    vac = school_vacation_days(list(years), winter_week)
+    # School vacation rules are only built in for Denmark; elsewhere they belong in site config.
+    vac = school_vacation_days(list(years), winter_week) if country == "DK" else set()
 
     dates = [d.date() for d in days]
     is_holiday = np.array([d in hol for d in dates])

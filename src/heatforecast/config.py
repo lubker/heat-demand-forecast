@@ -56,6 +56,7 @@ class SiteConfig:
     loss_ref_delta_k: float
     areas: tuple[AreaConfig, ...]
     simulation: dict[str, Any] = field(default_factory=dict)
+    training_window_days: int | None = None
 
     def area(self, area_id: str) -> AreaConfig:
         for a in self.areas:
@@ -85,4 +86,5 @@ def load_config(path: str | Path) -> SiteConfig:
         loss_ref_delta_k=float(loss["ref_delta_k"]),
         areas=areas,
         simulation=raw.get("simulation", {}),
+        training_window_days=fc.get("training_window_days"),
     )

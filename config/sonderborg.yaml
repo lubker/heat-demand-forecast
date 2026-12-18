@@ -1,0 +1,41 @@
+# Real data: Sønderborg Varme, Denmark (Zenodo, CC BY 4.0). Prepare with scripts/prepare_sonderborg.py.
+# Plants are grouped into areas by assumption: plants 5 and 6 as separate small networks, the rest as the city.
+site:
+  name: Sønderborg (public dataset)
+  timezone: Europe/Copenhagen
+  latitude: 54.9
+  country: DK
+  school_winter_break_week: 7
+
+forecast:
+  horizon_hours: 168
+  resolution_minutes: 60
+  issue_hour_utc: 5
+  band_quantiles: [0.1, 0.9]
+
+network_loss:                 # not used: production is measured at the plants, loss included
+  base_mw: 0.0
+  ref_delta_k: 62.0
+
+areas:
+  - id: city
+    name: City network (plants 1, 2, 3, 4, 7)
+    profile: mixed
+    meter: production
+    unit: MW
+    design_load_mw: 90.0      # only used by the simulator
+    dhw_mw: 10.0
+  - id: plant5
+    name: Plant 5 network
+    profile: residential
+    meter: production
+    unit: MW
+    design_load_mw: 8.0
+    dhw_mw: 1.0
+  - id: plant6
+    name: Plant 6 network
+    profile: residential
+    meter: production
+    unit: MW
+    design_load_mw: 12.0
+    dhw_mw: 1.5

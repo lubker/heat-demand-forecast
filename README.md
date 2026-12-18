@@ -45,6 +45,31 @@ the simulator's own assumptions. Real plant history is the next step.
 The self-learning loop catches the scripted new-district connection in March 2025 through drift alerts
 and level tracking; without level tracking the north area ran about 4-8 % low for the rest of the year.
 
+## Real data
+
+Two public datasets run through the same pipeline. Data is downloaded by the prepare scripts and never
+committed. Weather forecasts are not available for either, so forecast errors are simulated on top of
+observed weather, growing with lead time as in the simulator.
+
+| Site | Data | Licence | Backtest | Plant WAPE day-ahead / day 5 | Naive (last week) |
+| --- | --- | --- | --- | --- | --- |
+| Sønderborg, DK | 7 plants, 15 min, 2016-2019 ([Zenodo](https://doi.org/10.5281/zenodo.7972964)); weather NOAA ISD station 06118 | CC BY 4.0 | 2019, trained on 2016-2018 | 6.4 % / 10.5 % | 16.5 % |
+| Ulm, DE | Aggregate network load and weather, hourly, 2014-2022 ([deepDHC](https://github.com/finkenrm/deepDHC-user-guide)) | MIT-style, written for software | Oct 2021 - Sep 2022, 3-year window | 8.2 % / 11.0 % | 18.7 % |
+
+```bash
+python scripts/prepare_sonderborg.py        # downloads from Zenodo and NOAA into data/sonderborg
+heatforecast --config config/sonderborg.yaml --data data/sonderborg backtest --start 2019-01-01 --end 2019-12-24
+python scripts/prepare_ulm.py               # downloads from GitHub into data/ulm
+heatforecast --config config/ulm.yaml --data data/ulm backtest --start 2021-10-01 --end 2022-09-27
+```
+
+In Sønderborg, plants 5 and 6 are treated as separate small networks and the other plants as the city
+network. That grouping is an assumption; the dataset does not say which plants share a network.
+Neither dataset has solar radiation, so that input is zero there.
+
+Run one backtest at a time: LightGBM uses all cores, and two runs side by side slow each other down
+many times over.
+
 ## Known simplifications
 
 * Normalisation runs on the full history once; spike detection uses a centred window, so it

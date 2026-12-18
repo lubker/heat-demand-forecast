@@ -1,0 +1,27 @@
+# Real data: Ulm, Germany (public deepDHC dataset). Prepare with scripts/prepare_ulm.py.
+site:
+  name: Ulm (public dataset)
+  timezone: Europe/Berlin
+  latitude: 48.4
+  country: DE-BW              # holidays of Baden-Wuerttemberg
+  school_winter_break_week: 7
+
+forecast:
+  horizon_hours: 168
+  resolution_minutes: 60
+  issue_hour_utc: 5
+  band_quantiles: [0.1, 0.9]
+  training_window_days: 1095  # last three years
+
+network_loss:                 # not used: the load is measured at the plant, loss included
+  base_mw: 0.0
+  ref_delta_k: 62.0
+
+areas:
+  - id: ulm
+    name: Ulm network (aggregate)
+    profile: mixed
+    meter: export
+    unit: MW
+    design_load_mw: 25.0      # only used by the simulator
+    dhw_mw: 3.0
